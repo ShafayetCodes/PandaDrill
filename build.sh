@@ -11,7 +11,7 @@ OUT=$(mktemp -d "$B/run.XXXXXX")
 mkdir -p "$OUT/classes"
 "$BT/aapt2" compile --dir "$MAIN/res" -o "$OUT/res.zip"
 sed 's/<manifest /<manifest package="app.gre.trek" /' "$MAIN/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
-"$BT/aapt2" link -I "$JAR" -o "$OUT/raw.apk" --manifest "$OUT/AndroidManifest.xml" -A "$MAIN/assets" --min-sdk-version 28 --target-sdk-version 36 --version-code 1 --version-name 1.0 "$OUT/res.zip"
+"$BT/aapt2" link -I "$JAR" -o "$OUT/raw.apk" --manifest "$OUT/AndroidManifest.xml" -A "$MAIN/assets" --min-sdk-version 28 --target-sdk-version 36 --version-code 2 --version-name 1.1 "$OUT/res.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -encoding UTF-8 -d "$OUT/classes" "$MAIN/java/app/gre/trek/MainActivity.java"
 "$BT/d8" --release --min-api 28 --lib "$JAR" --output "$OUT" "$OUT"/classes/app/gre/trek/*.class
 (cd "$OUT"; zip -q raw.apk classes.dex)
