@@ -59,3 +59,34 @@ assert len(expected)==len(keys)==100
 for idx,(actual,reference) in enumerate(zip(keys,expected)):
     assert str(actual)==str(reference),(idx+1,actual,reference)
 print('100 Quant keys matched the separate reference checks.')
+
+# Separate keys for all mock paths, including both second-section variants.
+mock_code = source + (assets/'mock-data.js').read_text() + """
+console.log(JSON.stringify(mockForms.map(f=>f.q.map(a=>a.map(i=>{
+ const q=bank[i];
+ return q.compare?'ABCD'[q.index]:q.opts?q.opts.slice(0,q.n).join('|'):q.answer;
+})))));
+"""
+mock_keys=json.loads(subprocess.run(['node'],input=mock_code,text=True,check=True,capture_output=True).stdout)
+ref = [
+ [
+  ['C','D','A','B',str(int(54/(.9*.8)+.001)),(19+2*3)/5,str(Fraction(comb(3,2),comb(8,2))),join(x for x in [5,15,4,18,20] if 4<x<18),'East',(240-200)/2,str(pow(2,17,7)),9*2/3],
+  ['A','B','D','2',3*(3*(3*2-1)-1)-1,'−3/2',str((12*68+8*83)//20),.09*30/(.12-.09),str(6*5)],
+  ['B',15*8/2,str(75//3*8),'6|8',4*9-23,'1/2'],
+  ['D',9*12/(9+12+15),str(90//(30//30+60//60)),'−4|5/2',10*5-1-2-8-9,str(Fraction(3,comb(5,2)))]
+ ],
+ [
+  ['C','A','B','A',str(comb(9,2)),2*(2*2**2-3)**2-3,'24','48|72',120/200*100,str(Fraction(50,250)),1/(1/8+1/12),'9'],
+  ['C','D','B',next(x for x in range(9,64,9) if x%7==1),'25%','−4|−1|1',sqrt(8**2+6**2),'Decreases by 1',str(Fraction(4*2,comb(6,2)))],
+  ['C',40*3/8,str((28//4)**2),'6','3/4',21-3],
+  ['D',20/(2/3)**2,'18π − 36',str(4**3-3*4),str(Fraction(comb(4,2)*5,comb(9,3))),(140-8*11+6)/2]
+ ]
+]
+assert [[len(a) for a in f] for f in mock_keys] == [[12,9,6,6]]*2
+for fi,form in enumerate(ref):
+    for si,section in enumerate(form):
+        for i,expected in enumerate(section):
+            actual=mock_keys[fi][si][i]
+            match=actual==expected if isinstance(expected,str) else abs(actual-expected)<1e-9
+            assert match,(fi,si,i,actual,expected)
+print('66 mock Quant keys matched the separate reference checks.')
