@@ -78,7 +78,7 @@ small{display:block;color:var(--sub);font-size:13.5px;line-height:1.4;font-weigh
 .play{display:grid;place-items:center;color:var(--teal);background:var(--mint);width:32px;height:32px;border-radius:50%}
 nav,footer{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--border);box-shadow:0 -3px 15px #193f4606;display:flex;justify-content:center}
 nav{padding:8px max(6px,calc((100% - 580px)/2)) 9px}
-nav button{position:relative;display:flex;flex-direction:column;width:25%;max-width:145px;color:#6b7f86;gap:3px;font-size:12.5px;min-height:55px}
+nav button{position:relative;display:flex;flex-direction:column;width:20%;max-width:116px;color:#6b7f86;gap:3px;font-size:12.5px;min-height:55px}
 nav button>span{display:flex;align-items:center;justify-content:center;position:relative;width:54px;height:32px;border-radius:22px}
 nav .selected{color:#007668;font-weight:950}
 nav .selected span{background:#d9f6ed}
@@ -250,3 +250,86 @@ details>p{margin:3px 0 15px}
  footer{padding:10px 16px 12px}footer button+button{margin-left:9px}
  .option,.option:disabled{word-break:break-word}
 }
+/* Mocks, score estimates and focused review */
+nav button{width:20%;max-width:116px;font-size:12px}
+.prediction,.mockHero{background:linear-gradient(119deg,#d7f7ec,#d7f3f5);border:1px solid #c7ece5;border-radius:24px;overflow:hidden;box-shadow:0 3px 0 #ccebe3}
+.prediction{margin-bottom:12px}
+.predTop,.mockHero{position:relative;padding:19px 18px 0;isolation:isolate}
+.summit{position:absolute;z-index:-1;bottom:0;right:0;width:46%;max-width:195px}
+.predTop .row{height:24px}
+.predTop .tap{margin-right:-9px;color:var(--teal)}
+.bigNum{font-size:46px;color:#064c48;line-height:1.22;letter-spacing:-1.8px;font-weight:975;margin:5px 0 2px}
+.bigNum span{font-size:17px;font-weight:800;color:#386964;letter-spacing:0}
+.origin{display:block;color:#27645d;font-size:14px;margin-bottom:15px}
+.subscores,.sequence{display:grid;background:#ffffffee;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.subscores{padding:14px 0}
+.subscores>*+*,.sequence>*+*{border-left:1px solid #d4e8e2}
+.subscores b{font-size:24px;display:block;line-height:1.35;font-weight:950;letter-spacing:-.7px}
+.subscores small,.sequence small{font-size:12px;font-weight:750;color:#4d696f}
+.scoregoal{display:block;color:var(--teal)}
+.scoregoal b{font-size:22px;line-height:1.47}
+.scoregoal small{color:var(--teal)}
+.explain{font-size:13.5px;line-height:1.45;color:#385e61;padding:13px 16px;background:#f0faf7}
+.inlineLink{font-weight:900;display:inline-flex;vertical-align:baseline;color:#006f63;text-decoration:underline;text-underline-offset:3px}
+.mockHero{padding:22px 18px 0}
+.mockHero .summit{bottom:66px;width:43%}
+.mockHero h2{font-size:24px;color:#124f4a;margin:5px 0 9px}
+.mockHero>b{color:#295c5b;font-size:14px}
+.mockHero>b svg{vertical-align:-3px}
+.sequence{grid-template-columns:repeat(5,minmax(0,1fr));padding:15px 3px;margin:19px -18px 0;min-height:66px;align-items:center}
+.sequence b{font-size:13px;line-height:1.2;display:block;letter-spacing:-.2px;margin-bottom:3px}
+.schedule{margin:15px 0 20px}
+.schedule .row{border-bottom:1px solid var(--border);padding:10px 0}
+.schedule small{font-size:13px;text-align:right}
+.examLine{font-weight:850;font-size:13px;line-height:1.5;color:var(--teal);padding-bottom:4px}
+#target{margin:8px 0 12px}
+#targetError{margin-bottom:13px;color:var(--red)}
+.insight,.takeaway{background:#f2edff;padding:17px 18px;border-radius:20px;margin:0 0 14px;text-align:left}
+.insight .row{justify-content:flex-start;margin-bottom:6px}
+.insight .eyebrow,.insight .row,.insight .inlineLink{color:#6446a6}
+.insight> b,.takeaway>b{display:block;font-size:20px;line-height:1.24;letter-spacing:-.35px;font-weight:900}
+.insight p,.takeaway p,.writingInsight p{font-size:15px;margin:6px 0 8px}
+.insight .inlineLink,.takeaway .inlineLink{font-size:15px;padding:5px 0;text-decoration:none}
+.insight.strong{background:#fff3d7}
+.insight.strong .eyebrow,.insight.strong .row,.insight.strong .inlineLink{color:#855200}
+.insight.new,.takeaway{background:#e4f6f6}
+.insight.new .eyebrow,.insight.new .row,.insight.new .inlineLink{color:#006e62}
+.writingInsight{margin-top:16px}
+.writingInsight p{padding:0 15px 15px;margin:0}
+.breakdown{margin:8px 0 19px}
+.indicator{display:flex;width:100%;align-items:center;text-align:left;font-size:15px;gap:14px;padding:15px}
+.indicator+.indicator,.stageResult+.stageResult{border-top:1px solid var(--border)}
+.indicator>svg{color:#799390}
+.indicator .meter,.stageResult .meter{margin:8px 0;height:7px}
+.indicator.weak .meter div{background:#eb824d}
+.indicator.early .meter div{background:#769ced}
+.indicator .row b:last-child{color:#52666d}
+.indicator small{font-size:13px}
+.stageResult+.stageResult{margin-top:12px;padding-top:13px}
+.stageResult .row{font-size:15px}
+.stageResult small{font-size:13px}
+.essayReport .passage{white-space:pre-wrap;overflow-wrap:anywhere}
+.causes{margin-top:12px}
+.causes small{margin-bottom:6px;font-weight:850;color:#7c4236}
+.cause{font-size:13.5px;padding:9px 12px;margin:0 6px 7px 0;background:white;color:#42616c;border:1.5px solid #d5e3e0;border-radius:22px;min-height:40px}
+.cause.chosen{background:#00796b;color:#fff;border-color:#00796b}
+.filters{margin-bottom:12px}
+summary b{min-width:0;overflow-wrap:anywhere}
+summary b small{margin-bottom:4px;color:var(--teal)}
+@media (max-width:365px){
+ .mockHero h2{font-size:21px}.mockHero .summit{width:39%}
+ .subscores small,.sequence small{font-size:11px}
+ .sequence b{font-size:12px}.indicator{padding:13px;gap:8px}
+ .stageResult .row,.schedule b{font-size:14px}
+ .row.qtype .eyebrow{letter-spacing:.7px}
+}
+@supports not (width:clamp(10px,20vw,30px)){
+ .insight svg,.indicator>svg{margin-right:6px}
+ .summit{z-index:0;pointer-events:none}
+ .mockHero h2,.predTop .row,.predTop .bigNum,.origin{position:relative}
+ .sequence,.subscores{background:#fff}
+ .indicator>svg{margin-left:9px}
+}
+.testNumbers{text-align:center}
+.timedType{position:sticky;top:63px;background:var(--paper);z-index:3;padding-bottom:5px}
+@media(max-height:490px){.timedType{top:47px}}

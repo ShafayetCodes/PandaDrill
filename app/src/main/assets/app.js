@@ -1,12 +1,12 @@
 'use strict';
 const $=s=>document.querySelector(s), app=$('#app'), overlay=$('#overlay');
-const ids=Object.keys(bank), topic=t=>ids.filter(i=>bank[i].topic===t);
+const ids=catalog.filter(i=>!bank[i].form), topic=t=>ids.filter(i=>bank[i].topic===t);
 const day=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
 const fmtDate=d=>new Date(d*86400000).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
 const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const count=(n,w)=>n+' '+w+(n===1?'':'s');
 const percent=(a,b)=>b?Math.round(100*a/b)+'%':'—';
-const blank=()=>({days:{},log:{},best:{},saved:{},goal:10,unit:0,xp:0,run:null,last:null,drafts:{},notes:{}});
+const blank=()=>({days:{},log:{},best:{},saved:{},goal:10,unit:0,xp:0,run:null,last:null,drafts:{},notes:{},history:[],mock:null,target:null,sequence:0});
 const KEY='trek-v1';
 let S=blank(), storageOK=true, page='learn', pop=null, essay=0, showWords='', toastTimer;
 try {S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){storageOK=false;}
@@ -20,9 +20,9 @@ function nextLesson(u=S.unit){
  const here=unitLessons(u);
  return here.find(l=>!done(l))||lessons.find(l=>l.u>u&&!done(l))||lessons.find(l=>!done(l))||here.slice().sort((a,b)=>S.best[a.id]-S.best[b.id])[0];
 }
-function due(){return ids.filter(i=>S.log[i]&&S.log[i].due!=null&&S.log[i].due<=day()).sort((a,b)=>S.log[a].due-S.log[b].due);}
-const misses=()=>ids.filter(i=>S.log[i]&&S.log[i].miss);
-const bookmarks=()=>ids.filter(i=>S.saved[i]);
+function due(){return catalog.filter(i=>S.log[i]&&S.log[i].due!=null&&S.log[i].due<=day()).sort((a,b)=>S.log[a].due-S.log[b].due);}
+const misses=()=>catalog.filter(i=>S.log[i]&&S.log[i].miss);
+const bookmarks=()=>catalog.filter(i=>S.saved[i]);
 const today=()=>S.days[day()]||0;
 function action(act,content,cls='',aria='',off=false){
  return `<button type="button" class="${cls}" data-do="${esc(act)}" ${aria?'aria-label="'+esc(aria)+'"':''} ${off?'disabled':''}>${content}</button>`;
@@ -41,7 +41,7 @@ function confirmBox(title,msg,label,cb){
 }
 function subHeader(title,back='home'){return `<header class="row subhead">${iconBtn(back,'back','Go back')}<b>${title}</b><i></i></header>`;}
 function nav(){
- return '<nav>'+[['learn','Learn','learn'],['practice','Practice','target'],['review','Review','review'],['stats','Stats','stats']].map(([id,t,g])=>
+ return '<nav>'+[['learn','Learn','learn'],['practice','Practice','target'],['mocks','Mocks','flag'],['review','Review','review'],['stats','Stats','stats']].map(([id,t,g])=>
  action('tab:'+id,`<span>${ic(g,25)}${id==='review'&&due().length?'<em></em>':''}</span>${t}`,page===id?'selected':'')).join('')+'</nav>';
 }
 function row(act,g,t,sub,c=0,number=''){
@@ -54,7 +54,7 @@ function main(html,tab=true,keep=false){
 }
 function go(dest){dismiss();page=dest;render();}
 function render(keep=false){
- ({learn,practice,review,stats,question,results,writing,editor,wordsList})[page](keep);
+ ({learn,practice,review,stats,question,results,writing,editor,wordsList,mocks:mockHub,mockEssay,report:mockResults})[page](keep);
 }
 function learn(keep){
  const u=S.unit, list=unitLessons(u), next=nextLesson(), a=today();
@@ -82,6 +82,7 @@ function chooseGoal(){
 }
 function practice(keep){
  main(`<h1>Practice</h1><div class="panel">
+ ${row('tab:mocks','flag','Full mock tests','2 tests · 1 hr 58 min each',1)}
  ${row('drill:mixed','spark','Quick mix','5 questions across all skills',0)}
  ${row('words','cards','Word bank','100 words with examples',2)}
  ${row('writing','pen','Issue essays','10 prompts · 30 minutes each',3)}</div>
@@ -89,34 +90,36 @@ function practice(keep){
  <h3>Timed practice</h3><div class="panel">
  ${row('timed:q','clock','Quantitative reasoning','12 questions · 21 minutes',1)}
  ${row('timed:v','clock','Verbal reasoning','12 questions · 18 minutes',2)}</div>
- <p class="fine">Change answers and flag questions before submitting. These independent drills use practice accuracy, with no scaled GRE score.</p>
+ <p class="fine">Change answers and flag questions before submitting. Open Stats for your overall projection.</p>
  ${S.last?action('last','Last session results '+ic('right',17),'secondary full'):''}`,true,keep);
 }
 function review(keep){
  const urgent=due(), errors=misses(), marked=bookmarks();
- const upcoming=ids.filter(i=>S.log[i]&&S.log[i].due>day()).sort((a,b)=>S.log[a].due-S.log[b].due);
- main(`<h1>Review</h1><div class="reviewHero">${ic('review',34)}<h2>${urgent.length?count(urgent.length,'question')+' due':'All caught up'}</h2>
+ const upcoming=catalog.filter(i=>S.log[i]&&S.log[i].due>day()).sort((a,b)=>S.log[a].due-S.log[b].due);
+ main(`<h1>Review</h1><div class="reviewHero">${ic('review',34)}<h2>${urgent.length?count(urgent.length,'question')+' due':errors.length?count(errors.length,'mistake')+' to revisit':'All caught up'}</h2>
  <p>${urgent.length?'Recall the answer before checking the choices.':upcoming.length?'Your next review is on '+fmtDate(S.log[upcoming[0]].due)+'.':'As you practise, vocabulary and missed questions return here.'}</p>
- ${primary(urgent.length?'drill:due':'drill:mixed',urgent.length?'Review '+Math.min(urgent.length,5)+' now':'Try a quick mix')}</div>
- <h3>Your collection</h3><div class="panel">${row('collect:miss','alert','Mistakes','Retry or add a correction',3,errors.length)}${row('collect:saved','mark','Bookmarks','Questions you saved',2,marked.length)}${row('collect:future','clock','Upcoming','Scheduled for later',1,upcoming.length)}</div>
+ ${primary(urgent.length?'drill:due':errors.length?'drill:miss':'drill:mixed',urgent.length?'Review '+Math.min(urgent.length,5)+' now':errors.length?'Retry '+Math.min(5,errors.length)+' now':'Try a quick mix')}</div>
+ ${targeted()}<h3>Your collection</h3><div class="panel">${row('collect:miss','alert','Mistakes','Retry or add a correction',3,errors.length)}${row('collect:saved','mark','Bookmarks','Questions you saved',2,marked.length)}${row('collect:future','clock','Upcoming','Scheduled for later',1,upcoming.length)}</div>
  <h3>Review schedule</h3><p>Vocabulary returns after 1, 3, 7, 14 and 30 days. Missed questions return after 1, 7 and 21 days. Each correct review advances the schedule. A miss starts it again.</p>`,true,keep);
 }
 function collection(type){
- const a=type==='saved'?bookmarks():type==='miss'?misses():ids.filter(i=>S.log[i]&&S.log[i].due>day()).sort((x,y)=>S.log[x].due-S.log[y].due);
+ const a=type==='saved'?bookmarks():type==='miss'?misses():catalog.filter(i=>S.log[i]&&S.log[i].due>day()).sort((x,y)=>S.log[x].due-S.log[y].due);
  const name={miss:'Mistakes',saved:'Bookmarks',future:'Upcoming'}[type];
- modal(name, a.length?primary('drill:'+type,'Practise '+Math.min(a.length,5))+'<div class="collection">'+a.map(i=>{const q=bank[i];return `<div>${action('single:'+i,`<span class="grow"><small>${lessons[q.lesson].title}${type==='future'?' · '+fmtDate(S.log[i].due):''}</small><b>${esc(q.word||q.body)}</b></span>${ic('right',19)}`,'item')}${type==='miss'?action('note:'+i,S.notes[i]?'Edit correction':'Add correction','plain'):type==='saved'?action('unsave:'+i,'Remove bookmark','plain'):''}</div>`}).join('')+'</div>':'<p>'+({miss:'No pending mistakes. A correct retry clears a question from this list.',saved:'Tap the bookmark on any question to save it here.',future:'Complete a vocabulary lesson to schedule a review.'})[type]+'</p>');
+ modal(name, a.length?primary('drill:'+type,'Practise '+Math.min(a.length,5))+'<div class="collection">'+a.map(i=>{const q=bank[i];return `<div>${action('single:'+i,`<span class="grow"><small>${sourceName(q)}${type==='future'?' · '+fmtDate(S.log[i].due):''}</small><b>${esc(q.word||q.body)}</b></span>${ic('right',19)}`,'item')}${type==='miss'?action('note:'+i,S.notes[i]?'Edit correction':'Add correction','plain'):type==='saved'?action('unsave:'+i,'Remove bookmark','plain'):''}</div>`}).join('')+'</div>':'<p>'+({miss:'No pending mistakes. A correct retry clears a question from this list.',saved:'Tap the bookmark on any question to save it here.',future:'Complete a vocabulary lesson to schedule a review.'})[type]+'</p>');
 }
 function stats(keep){
  const seen=Object.values(S.log), completed=lessons.filter(done).length;
  const sum=a=>a.reduce((r,l)=>[r[0]+l.right,r[1]+l.attempts],[0,0]);
  const [ok,total]=sum(seen);
- main(`<h1>Stats</h1><div class="statsgrid">${[[ic('fire',25),streak(),'Day streak'],[ic('bolt',25),S.xp,'Total XP'],[ic('target',25),percent(ok,total),'Accuracy'],[ic('flag',25),completed+'/60','Lessons']].map(([g,n,t])=>`<div>${g}<b>${n}</b><small>${t}</small></div>`).join('')}</div>
+ main(`<h1>Stats</h1>${scoreCard()}
+ ${action('tab:mocks',(S.history.length?'Mock tests & reports':'Take a full mock test')+' '+ic('arrow',17),'secondary full')}
+ ${overview()}${mockTrends()}${skillBreakdown()}<h3>Overall activity</h3><div class="statsgrid">${[[ic('fire',25),streak(),'Day streak'],[ic('bolt',25),S.xp,'Total XP'],[ic('target',25),percent(ok,total),'Accuracy'],[ic('flag',25),completed+'/60','Lessons']].map(([g,n,t])=>`<div>${g}<b>${n}</b><small>${t}</small></div>`).join('')}</div>
  <h3>Last 7 days</h3><section class="panel week">${Array.from({length:7},(_,i)=>{const d=day()-6+i,n=S.days[d]||0;
  return `<div><b>${n}</b><span class="bar"><i style="height:${Math.min(100,100*n/S.goal)}%"></i></span>${['S','M','T','W','T','F','S'][new Date(d*86400000).getUTCDay()]}</div>`}).join('')}</section>
  ${action('goal','Daily goal · '+S.goal+' questions '+ic('edit',16),'plain goalLink')}
- <h3>Accuracy by skill</h3><div class="panel pad">${kinds.map((t,i)=>{const [r,n]=sum(topic(i).map(id=>S.log[id]).filter(Boolean));
+ <h3>Accuracy by skill</h3><div class="panel pad">${kinds.map((t,i)=>{const [r,n]=sum(catalog.filter(id=>bank[id].topic===i).map(id=>S.log[id]).filter(Boolean));
  return `<div class="skill color${i}"><div class="row"><b>${t}</b><small>${r} / ${n} correct</small><b>${percent(r,n)}</b></div>${meter(r,n||1)}</div>`}).join('')}</div>
- <p class="fine">${seen.length} of 300 questions seen · ${total} answers checked. Accuracy includes retries.</p>
+ <p class="fine">${ids.filter(i=>S.log[i]).length} of 300 practice questions seen · ${total} answers checked across all modes, including retries and mocks.</p>
  ${badges()}
  ${action('about',ic('info',19)+' About GRE Trek','secondary full')}`,true,keep);
 }
@@ -145,9 +148,9 @@ function drill(t){
  let a, title={mixed:'Quick mix',saved:'Bookmarks',miss:'Mistakes',due:'Due review',future:'Early review'}[t]||kinds[+t];
  if(t==='mixed')a=shuffle([pick(topic(0),1)[0],...pick(topic(1),2),pick(topic(2),1)[0],pick(topic(3),1)[0]]);
  else if(t==='saved')a=shuffle(bookmarks());
- else if(t==='miss')a=shuffle(misses());
+ else if(t==='miss')a=orderPractice(misses());
  else if(t==='due')a=due();
- else if(t==='future')a=ids.filter(i=>S.log[i]&&S.log[i].due>day()).sort((x,y)=>S.log[x].due-S.log[y].due);
+ else if(t==='future')a=catalog.filter(i=>S.log[i]&&S.log[i].due>day()).sort((x,y)=>S.log[x].due-S.log[y].due);
  else if(+t===3)a=lessons[bank[pick(topic(3),1)[0]].lesson].list;
  else a=pick(topic(+t),5);
  start(a.slice(0,5),title);
@@ -164,13 +167,18 @@ function timed(t){
  start(a,quant?'Timed Quant':'Timed Verbal',null,mins);
  });
 }
-function start(list,title,lessonId=null,mins=0){
+function answerOrder(list){
+ const order={};
+ list.forEach(i=>{const q=bank[i];order[i]=q.two?shuffle([0,1,2]).concat(shuffle([3,4,5])):q.compare?indices(q):shuffle(indices(q));});
+ return order;
+}
+function start(list,title,lessonId=null,mins=0,focus=null){
+ if(S.mock)return;
  if(!list.length){dismiss();toast('No questions available here yet.');return;}
  const launch=()=>{
- let order={};
- list.forEach(i=>{const q=bank[i];order[i]=q.two?shuffle([0,1,2]).concat(shuffle([3,4,5])):q.compare?indices(q):shuffle(indices(q));});
+ const order=answerOrder(list);
  if(lessonId!=null)S.unit=lessons[lessonId].u;
- S.run={list,title,lesson:lessonId,order,answers:{},graded:{},flags:{},pos:0,xp:0,timed:mins,end:mins?Date.now()+mins*60000:0,from:['review','practice','wordsList'].includes(page)?page:'learn'};
+ S.run={list,title,focus,lesson:lessonId,order,answers:{},graded:{},flags:{},pos:0,xp:0,timed:mins,end:mins?Date.now()+mins*60000:0,from:['review','practice','wordsList','stats','report'].includes(page)?page:'learn',reportAt:page==='report'?S.history[shown].finished:null};
  save();go('question');
  };
  if(!S.run)launch();
@@ -182,6 +190,12 @@ function record(run,i){
  const q=bank[i], a=run.answers[i], ok=isGood(q,a), d=day();
  run.graded[i]=ok;
  let r=S.log[i]||(S.log[i]={right:0,attempts:0});
+ if(r.attempts===1&&r.first==null)r.first=r.right===1;
+ if(!r.attempts){r.first=ok;r.firstBlank=!ready(q,a);}
+ r.last=++S.sequence;
+ r.skipped=!ready(q,a);
+ r.flagged=!!(run.flags&&run.flags[i]);
+ if(ok)r.reason=null;
  r.attempts++;
  const points=ok?10:0;
  if(ready(q,a)){S.days[d]=(S.days[d]||0)+1;if(S.days[d]===S.goal)run.goalHit=true;}
@@ -196,6 +210,7 @@ function record(run,i){
  S.xp+=points;run.xp+=points;
 }
 function finish(){
+ if(S.mock)return advanceMock(false);
  const r=S.run;if(!r)return;
  r.list.forEach(i=>record(r,i));
  const n=Object.values(r.graded).filter(Boolean).length;
@@ -203,6 +218,7 @@ function finish(){
  S.last=r;S.run=null;save();go('results');
 }
 function leaveQuiz(){
+ if(S.mock)return mockExit();
  const r=S.run;
  if(!r)return go('learn');
  const leave=()=>{save();go('learn');toast('Session saved. Tap Resume to continue.');};
@@ -252,17 +268,19 @@ function solution(q,ok,own=false,a=null){
  ${own?'<div>Your answer · '+esc(answerText(q,a))+'</div>':''}
  ${ok?'':'<div>Answer · <b>'+esc(expected)+'</b></div>'}
  <p>${esc(q.why)}</p>${S.notes[q.id]?'<p class="note">'+esc(S.notes[q.id])+'</p>':''}
- ${ok?'':action('note:'+q.id,ic('edit',15)+(S.notes[q.id]?'Edit correction':'Add a correction'),'plain')}</section>`;
+ ${ok?'':action('note:'+q.id,ic('edit',15)+(S.notes[q.id]?'Edit correction':'Add a correction'),'plain')}${reasonPicker(q.id)}</section>`;
 }
 function question(){
  const r=S.run;if(!r)return go('learn');
  const id=r.list[r.pos],q=bank[id],graded=id in r.graded,ok=r.graded[id],a=r.answers[id],last=r.pos===r.list.length-1;
- const header=`<header class="quiztop row">${iconBtn('leave','close','Save and leave')}
+ const header=`<header class="quiztop row">${iconBtn('leave','close',r.mock?'Test options':'Save and leave')}
  <div class="grow">${meter(r.pos+(graded?1:0),r.list.length)}</div><b>${r.pos+1}/${r.list.length}</b>
  ${r.timed?iconBtn('flag','flag','Flag question',r.flags[id]):''}${iconBtn('save:'+id,'mark',S.saved[id]?'Remove bookmark':'Bookmark question',S.saved[id])}</header>`;
  const foot=r.timed?`${iconBtn('grid','grid','Question list')}${action('prev','Back','secondary','',!r.pos)}${primary(last?'submit':'next',last?'Submit':'Next '+ic('arrow',19))}`:
  graded?primary('next',(last?'See results':'Continue')+ic('arrow',20)):primary('check','Check answer',!ready(q,a));
- main(`<div class="quiz">${header}<div class="row qtype">${eyebrow(q.kind)}${q.topic===1?action('calculator',ic('sum',18),'calcBtn','Open calculator'):''}${r.timed?'<b class="clock" id="clock">'+timeLeft(r.end)+'</b>':''}</div>${promptHTML(q)}
+ main(`<div class="quiz">${header}
+ ${r.mock?'<div class="examLine">'+formTitle(S.mock)+' · Section '+(S.mock.stage+1)+'/5 · '+r.title+'</div>':''}
+ <div class="row qtype ${r.timed?'timedType':''}">${eyebrow(q.kind)}${q.topic===1?action('calculator',ic('sum',18),'calcBtn','Open calculator'):''}${r.timed?'<b class="clock" id="clock">'+timeLeft(r.end)+'</b>':''}</div>${promptHTML(q)}
  ${choices(q,r,graded)}${graded?solution(q,ok,false,a):''}</div><footer>${foot}</footer>`,false);
  if(graded)requestAnimationFrame(()=>{const f=$('#feedback');if(f&&f.getBoundingClientRect().bottom>innerHeight-95)f.scrollIntoView({block:'end'});});
 }
@@ -278,11 +296,16 @@ function advance(pos){
 }
 function grid(){
  const r=S.run;
- modal('Question list','<p>Green means answered. Flags mark questions to revisit.</p><div class="qgrid">'+r.list.map((id,j)=>action('jump:'+j,(j+1)+(r.flags[id]?ic('flag',15,true):''),'secondary '+(ready(bank[id],r.answers[id])?'chosen':'')+(j===r.pos?' here':''))).join('')+'</div>'+primary('submit','Submit session'));
+ modal('Question list','<p>Green means answered. Flags mark questions to revisit.</p><div class="qgrid">'+r.list.map((id,j)=>action('jump:'+j,(j+1)+(r.flags[id]?ic('flag',15,true):''),'secondary '+(ready(bank[id],r.answers[id])?'chosen':'')+(j===r.pos?' here':''))).join('')+'</div>'+primary('submit',r.mock?'Submit section':'Submit session'));
 }
 function submit(){
+ if(S.mock)return submitSection();
  const r=S.run, unanswered=r.list.filter(id=>!ready(bank[id],r.answers[id])).length;
  confirmBox('Submit session?',unanswered?count(unanswered,'question')+' unanswered. These will count as incorrect.':'All questions are answered. Submit to see the solutions.','Submit answers',finish);
+}
+function answerReview(r,id,j){
+ const q=bank[id];
+ return `<details><summary><span class="${r.graded[id]?'teal':'red'}">${ic(r.graded[id]?'tick':'close',19)}</span><b><small>${skillName(id)}${r.flags[id]?' · Flagged':''}</small>${j+1}. ${esc(q.word||q.body)}</b>${ic('down',17)}</summary>${promptHTML(q)}${solution(q,r.graded[id],true,r.answers[id])}${action('save:'+id,ic('mark',18,S.saved[id])+(S.saved[id]?'Saved':'Bookmark'),'plain')}</details>`;
 }
 function results(keep){
  const r=S.last;if(!r)return go('practice');
@@ -292,8 +315,9 @@ function results(keep){
  ${eyebrow(r.title)}<h1>${perfect?'Perfect round!':path?'Lesson complete':'Session complete'}</h1>
  ${r.goalHit?'<div class="goalHit">'+ic("tick",18)+' Daily goal reached</div>':''}<div class="scores"><div><b>${n}/${r.list.length}</b>Correct</div><div><b>+${r.xp}</b>XP</div><div><b>${percent(n,r.list.length)}</b>Accuracy</div></div>
  ${miss.length?primary('retry','Retry '+count(miss.length,'question')):path?primary('lesson:'+nextLesson().id,lessons.every(done)?'Practise again':'Next lesson '+ic('arrow',18)):primary('tab:practice','More practice')}
- ${action('tab:'+(path?'learn':r.from==='review'?'review':'practice'),path?'Back to path':r.from==='review'?'Back to review':'Done','secondary full')}
- <h3>Answer review</h3>${r.list.map((id,j)=>{const q=bank[id];return `<details><summary><span class="${r.graded[id]?'teal':'red'}">${ic(r.graded[id]?'tick':'close',19)}</span><b>${j+1}. ${esc(q.word||q.body)}</b>${ic('down',17)}</summary>${promptHTML(q)}${solution(q,r.graded[id],true,r.answers[id])}${action('save:'+id,ic('mark',18,S.saved[id])+(S.saved[id]?'Saved':'Bookmark'),'plain')}</details>`;}).join('')}</section>`,false,keep);
+ ${r.from==='report'?action('report:'+Math.max(0,S.history.findIndex(m=>m.finished===r.reportAt)),'Back to mock results','secondary full'):action('tab:'+(path?'learn':r.from==='review'?'review':r.from==='stats'?'stats':'practice'),path?'Back to path':r.from==='review'?'Back to review':r.from==='stats'?'Back to stats':'Done','secondary full')}
+ ${skillResult(r,n)}
+ <h3>Answer review</h3>${r.list.map((id,j)=>answerReview(r,id,j)).join('')}</section>`,false,keep);
 }
 function note(i){
  modal('Add a correction',`<p>${esc(bank[i].body)}</p><label>What went wrong, and what will you check next time?<textarea maxlength="400" id="memo" rows="4" placeholder="For example, use the original price as the percentage base.">${esc(S.notes[i])}</textarea></label>${primary('store:'+i,'Save correction')}`,true);
@@ -301,7 +325,7 @@ function note(i){
 function toggleMark(i,el){
  S.saved[i]=!S.saved[i];save();
  if(page==='question'){el.classList.toggle('teal',S.saved[i]);el.innerHTML=ic('mark',23,S.saved[i]);el.setAttribute('aria-label',S.saved[i]?'Remove bookmark':'Bookmark question');}
- else if(page==='results')el.innerHTML=ic('mark',18,S.saved[i])+(S.saved[i]?'Saved':'Bookmark');
+ else if(page==='results'||page==='report')el.innerHTML=ic('mark',18,S.saved[i])+(S.saved[i]?'Saved':'Bookmark');
  else if(page==='wordsList')el.innerHTML=ic('mark',18,S.saved[i])+(S.saved[i]?'Saved':'Bookmark');
  toast(S.saved[i]?'Saved to Review':'Bookmark removed');
 }
@@ -341,6 +365,11 @@ function beginEssay(){
  save();editor();$('#essay').focus();
 }
 function tick(){
+ if(S.mock){
+  if(S.mock.end<=Date.now())return advanceMock(true);
+  if($('#clock'))$('#clock').textContent=timeLeft(S.mock.end);
+  return;
+ }
  if(S.run&&S.run.timed){
    if(S.run.end<=Date.now()){
     const lastPage=page;
@@ -363,7 +392,9 @@ function tick(){
 function trekBack(){
  if(overlay.childElementCount){dismiss();return true;}
  if(page==='learn')return false;
- if(page==='question')leaveQuiz();
+ if(S.mock)mockExit();
+ else if(page==='report')go('mocks');
+ else if(page==='question')leaveQuiz();
  else if(page==='editor')go('writing');
  else if(['wordsList','writing'].includes(page))go('practice');
  else go('learn');
@@ -384,15 +415,15 @@ function handle(cmd,el){
  case 'setGoal': S.goal=+x;save();dismiss();render(true);return;
  case 'units':return chooseUnit();
  case 'unit':S.unit=+x;save();go('learn');return;
- case 'about':return modal('GRE Trek 1.0','<p>Independent, original GRE practice. This app has no affiliation with ETS. It does not predict an official score.</p><p>Progress, notes and essays stay on this device. Removing the app or clearing its data can erase them. No account or internet connection is needed.</p><p>Nunito is distributed under the SIL Open Font License. The license is included in the app.</p>',true);
+ case 'about':return modal('GRE Trek 1.1','<p>Independent GRE practice. GRE Trek has no affiliation with ETS. Scores are unofficial estimates.</p><p>Progress, notes and essays stay on this device. Removing the app or clearing its data can erase them. No account or internet connection is needed.</p><p>Nunito is distributed under the SIL Open Font License. The license is included in the app.</p>',true);
  case 'collect':return collection(x);
  case 'note':return note(x);
- case 'store':S.notes[x]=$('#memo').value.trim();save();dismiss();if(page==='review')collection('miss');else if(page==='question')question();else if(page==='results')results(true);toast('Correction saved');return;
+ case 'store':S.notes[x]=$('#memo').value.trim();save();dismiss();if(page==='review')collection('miss');else if(page==='question')question();else if(page==='results')results(true);else if(page==='report')mockResults(true);toast('Correction saved');return;
  case 'save':return toggleMark(x,el);
  case 'unsave':S.saved[x]=false;save();review(true);if(bookmarks().length)collection('saved');else dismiss();return;
  case 'lesson': {const l=lessons[+x];return start(l.list,l.title,l.id);}
  case 'drill':return drill(x);
- case 'single':return start([x],lessons[bank[x].lesson].title);
+ case 'single':return start([x],sourceName(bank[x]));
  case 'timed':return timed(x);
  case 'resume':if(S.run)return go('question');return go('learn');
  case 'leave':return leaveQuiz();
@@ -414,17 +445,20 @@ function handle(cmd,el){
  case 'finishEssay':return confirmBox('Finish writing?','Your response will be saved for self-review. You can read it again at any time.','Finish essay',()=>{
  const d=S.drafts[essay];d.finished=true;d.end=0;save();editor();});
  case 'rubric':{const d=S.drafts[essay];d.checks[x]=!d.checks[x];save();el.classList.toggle('checked',d.checks[x]);el.firstElementChild.innerHTML=d.checks[x]?ic('tick',17):'';return;}
+ default:return trainingAction(cmd,el);
  }
 }
 document.addEventListener('click',e=>{
  let b=e.target.closest('[data-do]');
  if(!b||b.disabled||overlay.childElementCount&&!overlay.contains(b))return;
- if(S.run&&S.run.timed&&S.run.end<=Date.now()){tick();return;}
+ if((S.mock&&S.mock.end<=Date.now())||(S.run&&S.run.timed&&S.run.end<=Date.now())){tick();return;}
  handle(b.dataset.do,b);
 });
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.id==='mockText')return mockInput(t);
  if(t.id==='number'){
+  if(S.run&&S.run.timed&&S.run.end<=Date.now())return tick();
   const r=S.run,id=r.list[r.pos];if(id in r.graded)return;
   r.answers[id]=t.value;save();const btn=$('[data-do="check"]');if(btn)btn.disabled=!ready(bank[id],t.value);
  }else if(t.id==='search'){showWords=t.value;listWords();}
@@ -438,7 +472,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='number')check();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(!overlay.childElementCount&&['learn','stats','review'].includes(page))render(true);}});
-page=S.run&&S.run.timed?'question':'learn';render();tick();setInterval(tick,500);
+page=S.mock&&!S.mock.stage?'mockEssay':S.run&&S.run.timed?'question':'learn';render();tick();setInterval(tick,500);
 if(!storageOK)toast('Storage unavailable. Progress may be lost.');
 
 // Four-function calculator used on Quant screens only.
