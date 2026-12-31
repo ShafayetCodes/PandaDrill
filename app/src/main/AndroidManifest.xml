@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="GRE Trek" android:theme="@style/Trek"
+    <application android:label="PandaDrill" android:theme="@style/Trek"
         android:allowBackup="false" android:supportsRtl="true"
         android:icon="@mipmap/trek" android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true" android:appCategory="productivity">
