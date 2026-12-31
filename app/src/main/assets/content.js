@@ -146,7 +146,7 @@ quant(1,'Percent changes','Rates & work',[
  num('A price rises by 20% and then falls by 20%. What percentage of the original price remains?',96,'Start with 100. The new price is 120 × 0.80 = 96. Each change has a different base.'),
  mc('A jacket costs 72 after a 25% discount. What was its original price?','96|90|92|100|108','The sale price is 75% of the original price. Divide 72 by 0.75.'),
  qc('a and b are positive.','a percent of b','b percent of a',2,'Both expressions are ab/100.'),
- num('A lab has 40 samples, 30% of them defective. How many defect-free samples must be added to lower the defective share to 20%?',20,'The 12 defective samples will be 20% of 60. Add 60 − 40 = 20.'),
+ num('A lab has 40 samples, 30% of them defective. How many defect-free samples must be added to lower the defective share to 20%?',20,'The 12 defective samples stay in the lab. Only the total changes. Solve 12 ÷ (40 + x) = 0.20 to get 60 samples in all. Add 60 − 40 = 20. Adding 4 would leave 12 out of 44 defective, about 27.3%.'),
  mc('A store marks up cost by 50%, then offers a discount of 10% on the marked price. What is profit as a percentage of cost?','35%|25%|30%|40%|45%','A cost of 100 becomes 150, then 135. Profit is 35 for every 100 in cost.'),
  num('A pump fills a tank in 6 hours. A second pump fills it in 3 hours. How many hours do they need together at constant rates?',2,'Hourly rates add to 1/6 + 1/3 = 1/2 tank. One tank takes 2 hours.'),
  mc('A driver travels the same distance out at 60 km/h and back at 40 km/h. What is the average speed for the entire trip?','48 km/h|45 km/h|50 km/h|52 km/h|54 km/h','Use 120 km each way. The trip takes 2 + 3 hours and covers 240 km. Divide distance by time.'),

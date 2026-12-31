@@ -60,7 +60,7 @@ function learn(keep){
  const u=S.unit, list=unitLessons(u), next=nextLesson(), a=today();
  const ctl=S.run?'resume':'lesson:'+next.id, active=S.run?S.run.lesson:next.id;
  const title=S.run?'Resume':lessons.every(done)?'Practise again':'Start lesson';
- const brand=`<header class="brand row"><div class="name">${logo}GRE <span>Trek</span></div><div class="spacer"></div>${action('streak',ic('fire',25)+streak(),'currency',streak()+' day streak')}${action('xp',ic('bolt',25)+S.xp+' XP','currency',S.xp+' experience points')}</header>`;
+ const brand=`<header class="brand row"><div class="name">${logo}Panda<span>Drill</span></div><div class="spacer"></div>${action('streak',ic('fire',25)+streak(),'currency',streak()+' day streak')}${action('xp',ic('bolt',25)+S.xp+' XP','currency',S.xp+' experience points')}</header>`;
  const hero=`<div class="hero"><div class="sky">
  ${action('goal',(a>=S.goal?'Goal met':'Daily goal')+ic('edit',16),'goal','Change daily goal')}
  <div class="goalstat"><b>${a}</b> / ${S.goal} questions</div>${meter(a,S.goal)}
@@ -121,7 +121,7 @@ function stats(keep){
  return `<div class="skill color${i}"><div class="row"><b>${t}</b><small>${r} / ${n} correct</small><b>${percent(r,n)}</b></div>${meter(r,n||1)}</div>`}).join('')}</div>
  <p class="fine">${ids.filter(i=>S.log[i]).length} of 300 practice questions seen · ${total} answers checked across all modes, including retries and mocks.</p>
  ${badges()}
- ${action('about',ic('info',19)+' About GRE Trek','secondary full')}`,true,keep);
+ ${action('about',ic('info',19)+' About PandaDrill','secondary full')}`,true,keep);
 }
 
 // Practice and timed sessions share question rendering and answer validation.
@@ -415,7 +415,7 @@ function handle(cmd,el){
  case 'setGoal': S.goal=+x;save();dismiss();render(true);return;
  case 'units':return chooseUnit();
  case 'unit':S.unit=+x;save();go('learn');return;
- case 'about':return modal('GRE Trek 1.1','<p>Independent GRE practice. GRE Trek has no affiliation with ETS. Scores are unofficial estimates.</p><p>Progress, notes and essays stay on this device. Removing the app or clearing its data can erase them. No account or internet connection is needed.</p><p>Nunito is distributed under the SIL Open Font License. The license is included in the app.</p>',true);
+ case 'about':return modal('PandaDrill 1.2','<p>Independent practice for the GRE® General Test. GRE® is a registered trademark of ETS. This product is not endorsed or approved by ETS. Scores are unofficial estimates.</p><p>Progress, notes and essays stay on this device. Removing the app or clearing its data can erase them. No account or internet connection is needed.</p><p>Nunito is distributed under the SIL Open Font License. The license is included in the app.</p>',true);
  case 'collect':return collection(x);
  case 'note':return note(x);
  case 'store':S.notes[x]=$('#memo').value.trim();save();dismiss();if(page==='review')collection('miss');else if(page==='question')question();else if(page==='results')results(true);else if(page==='report')mockResults(true);toast('Correction saved');return;

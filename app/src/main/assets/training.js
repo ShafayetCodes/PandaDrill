@@ -84,7 +84,7 @@ function scoreCard(m=null){
  fromMock?'Answer at least 14 questions in each measure for a complete estimate.':
  'Take a mock or answer 10 new questions each in Verbal and Quant. Vocabulary drills are separate.';
  return `<section class="prediction"><div class="predTop">${scene}
- <div class="row">${eyebrow('Projected GRE score')}</div>
+ <div class="row">${eyebrow('Projected score')}</div>
  <div class="bigNum">${valid?n:'—'}<span> / 340</span></div><b class="origin">${label}</b></div>
  <div class="subscores">${detail('Verbal',v)}${detail('Quant',q)}
  ${action('setTarget','<small>My goal</small><b>'+(S.target||'Set '+ic('edit',16))+'</b><small>'+(S.target&&valid?(n>=S.target?'Goal met':(S.target-n)+' to go'):'Edit goal')+'</small>','scoregoal')}</div>
@@ -240,7 +240,7 @@ function mockHub(keep){
   return row('report:'+i,'stats',mockRow(m),v.right+' V · '+q.right+' Q correct'+(m.repeat?' · Retake':''),i%2?1:0,result);
  }).join('');
  main(`<h1>Mock tests</h1>
- <div class="mockHero">${scene}${eyebrow('Full-length GRE')}<h2>Test your pace</h2><b>${ic('clock',16)} 1 hr 58 min</b>
+ <div class="mockHero">${scene}${eyebrow('Full-length practice')}<h2>Test your pace</h2><b>${ic('clock',16)} 1 hr 58 min</b>
  <div class="sequence">${stages.map(s=>'<div><b>'+(s.side==='w'?'Issue':s.title)+'</b><small>'+s.mins+' min</small></div>').join('')}</div></div>
  <p>Write one essay and tackle 54 questions. The second section of each measure adapts to your first. Get solutions and a score estimate at the end.</p>
  <div class="panel">${mockForms.map((f,i)=>{
@@ -255,7 +255,7 @@ function mockPreview(index){
  modal(mockForms[index].name,`${eyebrow('1 hr 58 min · Continuous timer')}
  <p>The next section starts when you submit or time runs out. You can revisit questions only within the active section. The timer keeps running if you leave.</p>
  <div class="schedule">${stages.map((s,j)=>'<div class="row"><b>'+(j+1)+'. '+s.title+'</b><small>'+(s.side==='w'?'1 essay':s.n+' items')+' · '+s.mins+' min</small></div>').join('')}</div>
- <p>Verbal and Quant each have two routes. Eight or more correct in the first 12 unlocks a harder second section. This is GRE Trek’s own rule. The essay uses self-review.</p>
+ <p>Verbal and Quant each have two routes. Eight or more correct in the first 12 unlocks a harder second section. This is PandaDrill’s own rule. The essay uses self-review.</p>
  ${repeat?'<p class="example">You’ve taken this form before. Some questions will repeat.</p>':''}
  ${S.run?'<p class="example">Your current practice session will be replaced. Checked answers are saved.</p>':''}
  ${primary('beginMock:'+index,'Start '+mockForms[index].name+' '+ic('arrow',18))}${action('cancel','Maybe later','plain full')}`);
