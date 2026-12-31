@@ -1,10 +1,20 @@
-# GRE Trek 1.1 for Android
+# PandaDrill
 
-GRE Trek is an independent practice app for Android 9 and later. It uses the phone’s Android System WebView to run its bundled lessons. The APK has no permission requests, trackers, accounts or remote dependencies. Keep Android System WebView up to date.
+Practice for the GRE® General Test offline on Android 9 or later. Work through five questions at a time, record why you missed an answer and revisit it when it comes due. No sign-in, ads or network permissions.
+
+<p>
+<img src="docs/learn.png" width="30%" alt="The first unit and daily goal">
+<img src="docs/mocks.png" width="30%" alt="Full-length practice tests">
+<img src="docs/stats.png" width="30%" alt="Example skill breakdown using simulated answers">
+</p>
 
 ## Install or update
 
-Download the signed APK from [GitHub Releases](https://github.com/ShafayetCodes/GRETrek/releases). If version 1.0 is already installed, open the new APK and select **Update**. Keep the existing app installed to retain its on-device progress. Both releases use the same application ID and signing certificate.
+Open **Releases** on this repository and download `PandaDrill-1.2.apk` from the v1.2 assets. Compare its SHA-256 digest with the release checksum before installing. Open the file on your phone. If you already have the previous app, choose **Update** to keep your progress. The name changed in 1.2, but the package ID and signing certificate stayed the same. Keep Android System WebView up to date.
+
+## Why the correction log matters
+
+If 12 of 40 samples are defective, adding four good samples leaves 12 out of 44 defective, or about 27%. To reach 20%, you need 60 samples in total. In the correction log, write what to check next time, such as “Keep the defective count fixed and update the denominator.” The review queue brings the question back for another attempt.
 
 ## Practice
 
@@ -38,7 +48,7 @@ The projection is a rough, uncalibrated study aid. For each measure, the app rou
 - **After a qualifying mock**, Stats pools the latest qualifying attempt from each form. Each measure needs at least 14 answered questions out of 27 in that test. Skips count as incorrect. Retakes replace that form’s previous contribution to the projection. Test history preserves earlier reports.
 - **Individual reports** show just that attempt. The score target is optional and has no effect on the calculation.
 
-Reference information for [GRE timing](https://www.ets.org/gre/test-takers/general-test/prepare/test-structure.html), [Quant](https://www.ets.org/gre/test-takers/general-test/prepare/content/quantitative-reasoning.html) and [Verbal](https://www.ets.org/gre/test-takers/general-test/prepare/content/verbal-reasoning.html) comes from ETS. The questions and prompts are original practice material. ETS has no affiliation with the app.
+Reference information for [GRE timing](https://www.ets.org/gre/test-takers/general-test/prepare/test-structure.html), [Quant](https://www.ets.org/gre/test-takers/general-test/prepare/content/quantitative-reasoning.html) and [Verbal](https://www.ets.org/gre/test-takers/general-test/prepare/content/verbal-reasoning.html) comes from ETS. The questions and prompts are original practice material. GRE® is a registered trademark of ETS. This product is not endorsed or approved by ETS.
 
 ## Local data
 
@@ -56,12 +66,12 @@ read -rs -p "Keystore password " TREK_PASS
 export TREK_PASS
 keytool -genkeypair -alias trek -keyalg RSA -keysize 3072 -validity 10000 \
   -keystore "$TREK_KEY" -storetype PKCS12 -storepass:env TREK_PASS \
-  -dname "CN=GRE Trek Personal"
+  -dname "CN=PandaDrill Personal"
 bash build.sh
 unset TREK_PASS
 ```
 
-The script compiles Java and resources, creates classes.dex, aligns and signs the APK, then verifies the signature and alignment. The output is build/cli/GRETrek.apk. For later builds with the same key, set the environment variables again and omit key generation. Basic Android Studio project files are also included. The command-line build does not require Gradle.
+The script compiles Java and resources, creates classes.dex, aligns and signs the APK, then verifies the signature and alignment. The output is build/cli/PandaDrill.apk. For later builds with the same key, set the environment variables again and omit key generation. Basic Android Studio project files are also included. The command-line build does not require Gradle.
 
 ## Tests
 
@@ -69,7 +79,7 @@ Use Python 3.10+, Node.js 18+ and Playwright for Python. Install the Playwright 
 
 ```bash
 python tests/quant_check.py
-APK=build/cli/GRETrek.apk python tests/test_app.py
+APK=build/cli/PandaDrill.apk python tests/test_app.py
 python tests/test_training.py
 ```
 
@@ -78,3 +88,11 @@ The tests cover both mock routes and all 132 mock items, background deadlines, f
 ## Credits
 
 The red panda artwork is an original generated illustration. The bundled Nunito typeface is distributed under the SIL Open Font License in app/src/main/assets/OFL.txt.
+
+## Contributing
+
+For a question correction, include the lesson or mock section, the relevant wording and your reasoning. For a bug, include Android and WebView versions and steps to reproduce it. Keep personal notes and essays out of screenshots.
+
+## License
+
+The MIT license covers the application code, tests and build scripts. Practice content, artwork and screenshots are excluded. Nunito retains its own license.

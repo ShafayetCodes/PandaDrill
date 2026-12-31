@@ -1,3 +1,3 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-rootProject.name = "GRETrek"
+rootProject.name = "PandaDrill"
 include(":app")
